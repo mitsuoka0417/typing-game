@@ -1,0 +1,601 @@
+{\rtf1\ansi\ansicpg932\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html>\
+<head>\
+<title>\uc0\u12479 \u12452 \u12500 \u12531 \u12464 \u12514 \u12531 \u12473 \u12479 \u12540 </title>\
+<meta charset="UTF-8">\
+<meta name="viewport" content="width=device-width, initial-scale=1.0">\
+<style>\
+  /* --- \uc0\u20840 \u20307 \u12398 \u12473 \u12479 \u12452 \u12523  --- */\
+  body \{\
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\
+    margin: 0;\
+    padding: 0;\
+    display: flex;\
+    justify-content: center;\
+    align-items: center;\
+    height: 100vh;\
+    background-color: #f0f0f0;\
+  \}\
+\
+  /* --- \uc0\u12466 \u12540 \u12512 \u12467 \u12531 \u12486 \u12490  (16:9) --- */\
+  #game-container \{\
+    width: 960px; /* 1920 / 2 */\
+    height: 540px; /* 1080 / 2 */\
+    border: 2px solid #333;\
+    border-radius: 10px;\
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);\
+    position: relative;\
+    overflow: hidden;\
+    background-color: #000;\
+  \}\
+\
+  /* --- \uc0\u30011 \u38754 \u20849 \u36890 \u12473 \u12479 \u12452 \u12523  --- */\
+  .screen \{\
+    width: 100%;\
+    height: 100%;\
+    display: flex;\
+    flex-direction: column;\
+    justify-content: center;\
+    align-items: center;\
+    text-align: center;\
+    box-sizing: border-box;\
+    padding: 20px;\
+    color: white;\
+    background-image: var(--bg-image); \
+    background-size: cover;\
+    background-position: center;\
+  \}\
+  \
+  .overlay \{\
+    background-color: rgba(0, 0, 0, 0.7);\
+    border-radius: 10px;\
+    padding: 30px;\
+    box-shadow: 0 0 10px rgba(255,255,255,0.1);\
+  \}\
+\
+  /* --- \uc0\u12473 \u12479 \u12540 \u12488 \u30011 \u38754  --- */\
+  #start-screen h2 \{ font-size: 2.5em; margin-bottom: 25px; \}\
+  #stage-select-buttons \{ display: flex; justify-content: center; gap: 20px; margin-top: 25px; \}\
+  \
+  .game-button, .stage-select-button \{\
+    font-size: 1.5em;\
+    padding: 12px 25px;\
+    border-radius: 8px;\
+    border: none;\
+    color: white;\
+    cursor: pointer;\
+    transition: background-color 0.3s;\
+    font-weight: bold;\
+  \}\
+  \
+  .stage-select-button \{ background-color: #007bff; \}\
+  .stage-select-button:hover \{ background-color: #0056b3; \}\
+  \
+  .game-button \{ background-color: #e63946; \}\
+  .game-button:hover \{ background-color: #d00000; \}\
+  \
+  /* --- \uc0\u12473 \u12486 \u12540 \u12472 \u38283 \u22987 \u30011 \u38754  --- */\
+  #stage-start-screen .overlay \{ background-color: rgba(0, 0, 0, 0.8); \}\
+  #stage-title \{ font-size: 3em; margin-bottom: 15px; \}\
+  #stage-goal \{ font-size: 2em; color: #ffdd00; \}\
+\
+  /* --- \uc0\u12466 \u12540 \u12512 \u30011 \u38754  --- */\
+  #game-screen \{\
+    justify-content: space-between;\
+    padding: 20px;\
+    background-image: var(--game-bg-image);\
+    background-size: cover;\
+    background-position: center;\
+  \}\
+  \
+  #input-field \{\
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;\
+    opacity: 0; border: none; z-index: 10; cursor: text;\
+  \}\
+\
+  #info-bar \{\
+    width: 100%;\
+    display: flex;\
+    justify-content: space-between;\
+    font-size: 2.2em;\
+    font-weight: bold;\
+    color: #fff;\
+    text-shadow: 2px 2px 4px #000;\
+  \}\
+  #timer \{ color: #ffdd00; \}\
+\
+  /* \uc0\u12514 \u12531 \u12473 \u12479 \u12540 \u12456 \u12522 \u12450  */\
+  #monster-area \{\
+    position: relative;\
+    display: flex;\
+    flex-direction: column;\
+    align-items: center;\
+  \}\
+  #monster-image \{\
+    max-height: 250px;\
+    transition: transform 0.1s ease;\
+  \}\
+  #hp-bar-container \{\
+    width: 350px; height: 30px; background-color: #555;\
+    border: 2px solid #000; border-radius: 5px;\
+    overflow: hidden; margin-bottom: 15px;\
+  \}\
+  #hp-bar \{\
+    width: 100%; height: 100%;\
+    background: linear-gradient(to right, #e63946, #d00000);\
+    transition: width 0.3s ease;\
+  \}\
+\
+  /* \uc0\u12362 \u38988 \u34920 \u31034 \u12456 \u12522 \u12450  */\
+  #question-area \{\
+    display: flex;\
+    flex-direction: column;\
+    align-items: center;\
+    background-color: rgba(0, 0, 0, 0.8);\
+    border: 2px solid #fff;\
+    border-radius: 8px;\
+    padding: 15px 20px;\
+    width: 90%;\
+  \}\
+  #question-display \{\
+    font-size: 2.8em;\
+    font-family: 'Hiragino Sans', 'Meiryo', sans-serif;\
+    font-weight: bold;\
+    color: #fff;\
+    margin-bottom: 5px;\
+  \}\
+  #roman-progress \{\
+    font-size: 2em;\
+    font-family: 'Courier New', Courier, monospace;\
+    font-weight: bold;\
+    letter-spacing: 2px;\
+  \}\
+  #typed-text \{ color: #888; \}\
+  #question \{ color: #fff; \}\
+  \
+  /* --- \uc0\u32080 \u26524 \u30011 \u38754  --- */\
+  #result-info p \{ font-size: 1.5em; margin: 10px 0; \}\
+  #final-score, #final-goal \{ color: #ffdd00; font-weight: bold; \}\
+  #final-miss \{ color: #e63946; font-weight: bold; \}\
+  \
+  /* --- \uc0\u12473 \u12486 \u12540 \u12472 \u12463 \u12522 \u12450 \u30011 \u38754  --- */\
+  #stage-clear-screen .overlay h2 \{ font-size: 2.5em; \}\
+  #stage-clear-buttons \{ display: flex; gap: 20px; margin-top: 20px; \}\
+  \
+</style>\
+</head>\
+<body>\
+\
+<div id="game-container">\
+\
+  <div id="start-screen" class="screen">\
+    <div class="overlay">\
+      <h2>\uc0\u12479 \u12452 \u12500 \u12531 \u12464 \u12514 \u12531 \u12473 \u12479 \u12540 </h2>\
+      <p style="font-size: 1.5em;">\uc0\u25361 \u25126 \u12377 \u12427 \u12473 \u12486 \u12540 \u12472 \u12434 \u36984 \u12435 \u12391 \u12367 \u12384 \u12373 \u12356 </p>\
+      <div id="stage-select-buttons">\
+        <button class="stage-select-button" data-stage="0">\uc0\u12473 \u12486 \u12540 \u12472  1</button>\
+        <button class="stage-select-button" data-stage="1">\uc0\u12473 \u12486 \u12540 \u12472  2</button>\
+        <button class="stage-select-button" data-stage="2">\uc0\u12473 \u12486 \u12540 \u12472  3</button>\
+      </div>\
+    </div>\
+  </div>\
+\
+  <div id="stage-start-screen" class="screen" style="display: none;">\
+    <div class="overlay">\
+      <h2 id="stage-title"></h2>\
+      <p style="font-size: 1.8em;">\uc0\u12514 \u12531 \u12473 \u12479 \u12540 HP: <span id="stage-goal"></span></p>\
+      <button id="stage-start-button" class="game-button">\uc0\u12473 \u12479 \u12540 \u12488 </button>\
+    </div>\
+  </div>\
+\
+  <div id="game-screen" class="screen" style="display: none;">\
+    <div id="info-bar">\
+      <div id="score-label">SCORE: <span id="score">0</span></div>\
+      <div id="timer">60</div>\
+    </div>\
+    \
+    <div id="monster-area">\
+      <div id="hp-bar-container">\
+        <div id="hp-bar"></div>\
+      </div>\
+      <img id="monster-image" src="" alt="\uc0\u12514 \u12531 \u12473 \u12479 \u12540 ">\
+    </div>\
+    \
+    <div id="question-area">\
+      <div id="question-display"></div>\
+      <div id="roman-progress">\
+        <span id="typed-text"></span><span id="question"></span>\
+      </div>\
+    </div>\
+    \
+    <input type="text" id="input-field" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">\
+  </div>\
+\
+  <div id="game-over-screen" class="screen" style="display: none;">\
+    <div class="overlay">\
+      <h2>GAME OVER</h2>\
+      <div id="result-info">\
+        <p>\uc0\u12473 \u12486 \u12540 \u12472 : <span id="final-stage"></span></p>\
+        <p>\uc0\u27531 \u12426 HP: <span id="final-score"></span> (\u30446 \u27161 : 0)</p>\
+        <p>\uc0\u12511 \u12473 \u12479 \u12452 \u12503 \u25968 : <span id="final-miss"></span></p>\
+      </div>\
+      <button id="retry-button" class="game-button">\uc0\u12473 \u12479 \u12540 \u12488 \u30011 \u38754 \u12408 </button>\
+    </div>\
+  </div>\
+\
+  <div id="stage-clear-screen" class="screen" style="display: none;">\
+    <div class="overlay">\
+      <h2>STAGE CLEAR!</h2>\
+      <div id="stage-clear-buttons">\
+        <button id="next-stage-button" class="game-button" style="background-color: #007bff;">\uc0\u27425 \u12398 \u12473 \u12486 \u12540 \u12472 \u12408 </button>\
+        <button id="return-to-start-button" class="game-button">\uc0\u12473 \u12479 \u12540 \u12488 \u30011 \u38754 \u12408 </button>\
+      </div>\
+    </div>\
+  </div>\
+\
+  <div id="all-clear-screen" class="screen" style="display: none;">\
+    <div class="overlay">\
+      <h2>CONGRATULATIONS!</h2>\
+      <p style="font-size: 1.5em;">\uc0\u20840 \u12390 \u12398 \u12473 \u12486 \u12540 \u12472 \u12434 \u12463 \u12522 \u12450 \u12375 \u12414 \u12375 \u12383 \u65281 </p>\
+      <button id="retry-clear-button" class="game-button">\uc0\u12473 \u12479 \u12540 \u12488 \u30011 \u38754 \u12408 </button>\
+    </div>\
+  </div>\
+</div>\
+\
+<audio id="bgm-audio" src="" preload="auto" loop></audio>\
+\
+<script>\
+// \uc0\u12371 \u12371 \u12363 \u12425 JavaScript\
+\
+// -----------------------------------------------------------------\
+// \uc0\u9660 \u9660 \u9660  \u12518 \u12540 \u12470 \u12540 \u35373 \u23450 \u12456 \u12522 \u12450  \u9660 \u9660 \u9660 \
+// -----------------------------------------------------------------\
+// \uc0\u9733 \u9733 \u9733  index.html \u12392 \u21516 \u12376 \u12501 \u12457 \u12523 \u12480 \u12395 \u32622 \u12356 \u12383 \u12501 \u12449 \u12452 \u12523 \u21517 \u12434 \u25351 \u23450 \u12375 \u12390 \u12367 \u12384 \u12373 \u12356  \u9733 \u9733 \u9733 \
+\
+const config = \{\
+  // === \uc0\u21046 \u38480 \u26178 \u38291  (\u31186 ) ===\
+  timeLimit: 60,\
+  \
+  // === \uc0\u12480 \u12513 \u12540 \u12472 \u12392 \u22238 \u24489 \u37327  ===\
+  healPerMiss: 1,    // 1\uc0\u12511 \u12473 \u12479 \u12452 \u12503 \u26178 \u12398 \u22238 \u24489 \u37327  (HP\u22679 \u21152 \u37327 )\
+\
+  // === \uc0\u12473 \u12479 \u12540 \u12488 \u30011 \u38754 \u12398 \u32972 \u26223 \u30011 \u20687  ===\
+  startScreenBackgroundImageURL: 'start_background.jpg', // (\uc0\u20363 : 'start_bg.jpg' \u12394 \u12393 )\
+\
+  // \uc0\u9733 \u9733 \u9733  \u20849 \u36890 BGM\u12398 \u12501 \u12449 \u12452 \u12523 \u21517  \u9733 \u9733 \u9733 \
+  commonBGMURL: 'bgm.mp3', // (\uc0\u20363 : 'game_music.mp3' \u12394 \u12393 )\
+\
+  // === \uc0\u12473 \u12486 \u12540 \u12472 \u35373 \u23450  ===\
+  stages: [\
+    // --- \uc0\u12473 \u12486 \u12540 \u12472  1 (\u9733 \u24046 \u12375 \u26367 \u12360 \u28168 \u12415 \u9733 ) ---\
+    \{\
+      stageName: "\uc0\u12473 \u12486 \u12540 \u12472  1",\
+      monsterMaxHP: 70, \
+      monsterImageURL: 'monster1.png', // (\uc0\u20363 : 'monster_stage1.png' \u12394 \u12393 )\
+      backgroundImageURL: 'bg1.jpg', // (\uc0\u20363 : 'background1.jpg' \u12394 \u12393 )\
+      words: [\
+        \{ display: '\uc0\u12458 \u12473 \u12510 \u12531 \u24093 \u22269 ', roman: ['osumanteikoku'] \},\
+        \{ display: '\uc0\u12512 \u12473 \u12479 \u12501 \u12449 \u65309 \u12465 \u12510 \u12523 ', roman: ['musutafakemaru'] \},\
+        \{ display: '\uc0\u12488 \u12523 \u12467 \u20849 \u21644 \u22269 ', roman: ['torukokyouwakoku', 'torukokyowakoku'] \},\
+        \{ display: '\uc0\u12452 \u12531 \u12489 \u22269 \u27665 \u20250 \u35696 ', roman: ['indokokuminkaigi'] \},\
+        \{ display: '\uc0\u12460 \u12531 \u12487 \u12451 \u12540 ', roman: ['gandi-'] \},\
+        \{ display: '\uc0\u38750 \u26292 \u21147 \u12539 \u34987 \u26381 \u24467 ', roman: ['hibouryokuhifukujuu', 'hibouryokuhifukujyuu'] \},\
+        \{ display: '\uc0\u12493 \u12523 \u12540 ', roman: ['neru-'] \},\
+        \{ display: '\uc0\u12503 \u12540 \u12523 \u12490 \u65309 \u12473 \u12527 \u12521 \u12540 \u12472 ', roman: ['pu-runasuwara-ji', 'pu-runasuwara-zi'] \},\
+        \{ display: '\uc0\u33931 \u20171 \u30707 ', roman: ['shoukaiseki', 'syoukaiseki'] \},\
+        \{ display: '\uc0\u24373 \u20316 \u38678 ', roman: ['chousakurin', 'tyousakurin', 'cyousakurin'] \}\
+      ]\
+    \},\
+    // --- \uc0\u12473 \u12486 \u12540 \u12472  2 (\u9733 \u26356 \u26032 \u28168 \u12415 \u9733 ) ---\
+    \{\
+      stageName: "\uc0\u12473 \u12486 \u12540 \u12472  2",\
+      monsterMaxHP: 100,\
+      monsterImageURL: 'monster2.png', // (\uc0\u20363 : 'monster_stage2.png' \u12394 \u12393 )\
+      backgroundImageURL: 'bg2.jpg', // (\uc0\u20363 : 'background2.jpg' \u12394 \u12393 )\
+      words: [\
+        \{ display: '\uc0\u31452 ', roman: ['ryu'] \}, \
+        \{ display: '\uc0\u39438 \u22763 ', roman: ['kishi', 'kisi'] \},\
+        \{ display: '\uc0\u22478 ', roman: ['shiro', 'siro'] \},\
+        \{ display: '\uc0\u12480 \u12531 \u12472 \u12519 \u12531 ', roman: ['danjon', 'dannjonn'] \},\
+        \{ display: '\uc0\u23453 \u31665 ', roman: ['takarabako'] \},\
+        \{ display: '\uc0\u38647 ', roman: ['kaminari'] \},\
+        \{ display: '\uc0\u21561 \u38634 ', roman: ['fubuki'] \}\
+      ]\
+    \},\
+    // --- \uc0\u12473 \u12486 \u12540 \u12472  3 (\u9733 \u26356 \u26032 \u28168 \u12415 \u9733 ) ---\
+    \{\
+      stageName: "\uc0\u12473 \u12486 \u12540 \u12472  3",\
+      monsterMaxHP: 150,\
+      monsterImageURL: 'monster3.png', // (\uc0\u20363 : 'monster_stage3.png' \u12394 \u12393 )\
+      backgroundImageURL: 'bg3.jpg', // (\uc0\u20363 : 'background3.jpg' \u12394 \u12393 )\
+      words: [\
+        \{ display: '\uc0\u20253 \u35500 ', roman: ['densetsu', 'dennsetu'] \},\
+        \{ display: '\uc0\u33521 \u38596 ', roman: ['eiyuu'] \},\
+        \{ display: '\uc0\u31350 \u26997 ', roman: ['kyuukyoku', 'kyuukyoku'] \},\
+        \{ display: '\uc0\u21484 \u21914 ', roman: ['shoukan', 'syoukan'] \},\
+        \{ display: '\uc0\u19990 \u30028 \u27193 ', roman: ['sekaiju', 'sekaijyu'] \},\
+        \{ display: '\uc0\u22825 \u22793 \u22320 \u30064 ', roman: ['tenpenchii', 'tennpennchii', 'tenpenntii'] \},\
+        \{ display: '\uc0\u26368 \u24460 \u12398 \u25126 \u12356 ', roman: ['saigonotatakai'] \}\
+      ]\
+    \}\
+  ]\
+\};\
+\
+// -----------------------------------------------------------------\
+// \uc0\u9650 \u9650 \u9650  \u12518 \u12540 \u12470 \u12540 \u35373 \u23450 \u12456 \u12522 \u12450 \u12371 \u12371 \u12414 \u12391  \u9650 \u9650 \u9650 \
+// -----------------------------------------------------------------\
+\
+\
+// --- \uc0\u12466 \u12540 \u12512 \u12398 \u12525 \u12472 \u12483 \u12463  (\u22793 \u26356 \u19981 \u35201 ) ---\
+\
+// HTML\uc0\u35201 \u32032 \u12398 \u21462 \u24471 \
+const gameContainer = document.getElementById('game-container');\
+const startScreen = document.getElementById('start-screen');\
+const stageStartScreen = document.getElementById('stage-start-screen');\
+const gameScreen = document.getElementById('game-screen');\
+const gameOverScreen = document.getElementById('game-over-screen');\
+const stageClearScreen = document.getElementById('stage-clear-screen');\
+const allClearScreen = document.getElementById('all-clear-screen');\
+\
+const stageSelectButtons = document.querySelectorAll('.stage-select-button');\
+const stageStartButton = document.getElementById('stage-start-button');\
+const retryButton = document.getElementById('retry-button');\
+const nextStageButton = document.getElementById('next-stage-button');\
+const returnToStartButton = document.getElementById('return-to-start-button');\
+const retryClearButton = document.getElementById('retry-clear-button');\
+\
+const timerEl = document.getElementById('timer');\
+const scoreEl = document.getElementById('score');\
+const questionDisplayEl = document.getElementById('question-display');\
+const questionEl = document.getElementById('question');\
+const typedTextEl = document.getElementById('typed-text');\
+const inputField = document.getElementById('input-field');\
+\
+const stageTitle = document.getElementById('stage-title');\
+const stageGoal = document.getElementById('stage-goal');\
+\
+const monsterImage = document.getElementById('monster-image');\
+const hpBar = document.getElementById('hp-bar');\
+\
+const finalStageEl = document.getElementById('final-stage');\
+const finalScoreEl = document.getElementById('final-score');\
+const finalMissEl = document.getElementById('final-miss');\
+\
+// \uc0\u9733  BGM\u35201 \u32032 \u12398 \u21462 \u24471 \
+const bgmAudio = document.getElementById('bgm-audio');\
+\
+// \uc0\u12466 \u12540 \u12512 \u12398 \u29366 \u24907 \u22793 \u25968 \
+let score = 0;\
+let missCount = 0;\
+let timeLeft = config.timeLimit;\
+let timerId = null;\
+let currentStageIndex = 0;\
+let currentStageConfig = null;\
+let currentWord = null; \
+let isGameActive = false;\
+let romanIndex = 0; \
+let activeRomanPatterns = []; \
+\
+// \uc0\u21021 \u26399 \u21270 \
+function initGame() \{\
+  startScreen.style.setProperty('--bg-image', `url($\{config.startScreenBackgroundImageURL\})`);\
+  \
+  startScreen.style.display = 'flex';\
+  stageStartScreen.style.display = 'none';\
+  gameScreen.style.display = 'none';\
+  gameOverScreen.style.display = 'none';\
+  stageClearScreen.style.display = 'none';\
+  allClearScreen.style.display = 'none';\
+  \
+  stopBGM(); // \uc0\u9733  BGM\u20572 \u27490 \
+\}\
+\
+// \uc0\u12473 \u12486 \u12540 \u12472 \u12398 \u28310 \u20633 \
+function loadStage(stageIndex) \{\
+  currentStageIndex = stageIndex;\
+  currentStageConfig = config.stages[stageIndex];\
+  \
+  stageTitle.textContent = currentStageConfig.stageName;\
+  stageGoal.textContent = currentStageConfig.monsterMaxHP;\
+  // \uc0\u9733  \u12501 \u12449 \u12452 \u12523 \u21517 \u12434 \u32972 \u26223 \u30011 \u20687 \u12392 \u12375 \u12390 \u35373 \u23450 \
+  stageStartScreen.style.setProperty('--bg-image', `url("$\{currentStageConfig.backgroundImageURL\}")`);\
+  \
+  startScreen.style.display = 'none';\
+  gameScreen.style.display = 'none';\
+  gameOverScreen.style.display = 'none';\
+  stageClearScreen.style.display = 'none';\
+  allClearScreen.style.display = 'none';\
+  stageStartScreen.style.display = 'flex';\
+\}\
+\
+// \uc0\u12473 \u12486 \u12540 \u12472 \u65288 \u12466 \u12540 \u12512 \u65289 \u38283 \u22987 \
+function startStage() \{\
+  isGameActive = true;\
+  score = 0;\
+  missCount = 0;\
+  timeLeft = config.timeLimit;\
+  monsterCurrentHP = currentStageConfig.monsterMaxHP;\
+  \
+  // \uc0\u9733  \u12501 \u12449 \u12452 \u12523 \u21517 \u12434 \u32972 \u26223 \u30011 \u20687 \u12392 \u12375 \u12390 \u35373 \u23450 \
+  gameScreen.style.setProperty('--game-bg-image', `url("$\{currentStageConfig.backgroundImageURL\}")`);\
+  // \uc0\u9733  \u12501 \u12449 \u12452 \u12523 \u21517 \u12434 \u12514 \u12531 \u12473 \u12479 \u12540 \u30011 \u20687 \u12392 \u12375 \u12390 \u35373 \u23450 \
+  monsterImage.src = currentStageConfig.monsterImageURL;\
+  \
+  scoreEl.textContent = score;\
+  timerEl.textContent = timeLeft;\
+  updateHPBar();\
+\
+  stageStartScreen.style.display = 'none';\
+  gameScreen.style.display = 'flex';\
+\
+  setNextWord();\
+  startTimer();\
+  playBGM(); // \uc0\u9733  BGM\u20877 \u29983 \
+\
+  inputField.value = '';\
+  inputField.focus();\
+\}\
+\
+// \uc0\u12479 \u12452 \u12510 \u12540 \u12473 \u12479 \u12540 \u12488 \
+function startTimer() \{\
+  clearInterval(timerId);\
+  timerId = setInterval(() => \{\
+    if (!isGameActive) return;\
+    timeLeft--;\
+    timerEl.textContent = timeLeft;\
+    if (timeLeft <= 0) \{\
+      endGame(false); // \uc0\u26178 \u38291 \u20999 \u12428 \u12391 \u12466 \u12540 \u12512 \u12458 \u12540 \u12496 \u12540 \
+    \}\
+  \}, 1000);\
+\}\
+\
+// \uc0\u27425 \u12398 \u12362 \u38988 \u12434 \u35373 \u23450 \
+function setNextWord() \{\
+  const words = currentStageConfig.words;\
+  const randomIndex = Math.floor(Math.random() * words.length);\
+  currentWord = words[randomIndex]; \
+  \
+  romanIndex = 0;\
+  activeRomanPatterns = [...currentWord.roman]; \
+  \
+  questionDisplayEl.textContent = currentWord.display;\
+  updateRomanProgress(); \
+\
+  inputField.value = '';\
+  inputField.focus();\
+\}\
+\
+// \uc0\u12525 \u12540 \u12510 \u23383 \u12460 \u12452 \u12489 \u12398 \u34920 \u31034 \u12434 \u26356 \u26032 \
+function updateRomanProgress() \{\
+  if (!isGameActive || !activeRomanPatterns.length) return;\
+  \
+  const guidePattern = activeRomanPatterns[0]; \
+  \
+  typedTextEl.textContent = guidePattern.substring(0, romanIndex);\
+  questionEl.textContent = guidePattern.substring(romanIndex);\
+\}\
+\
+// \uc0\u12461 \u12540 \u20837 \u21147 \u12398 \u20966 \u29702 \
+function handleInput(e) \{\
+  if (!isGameActive || !currentWord || inputField.isComposing) return;\
+\
+  const typedChar = inputField.value.slice(-1).toLowerCase();\
+  if (!typedChar) return;\
+\
+  let isMatch = false;\
+  for (const pattern of activeRomanPatterns) \{\
+    if (pattern[romanIndex] === typedChar) \{\
+      isMatch = true;\
+      break;\
+    \}\
+  \}\
+\
+  if (isMatch) \{\
+    // --- \uc0\u27491 \u35299  (1\u25991 \u23383 ) ---\
+    romanIndex++;\
+    score++; \
+    scoreEl.textContent = score;\
+\
+    monsterCurrentHP--; \
+    updateHPBar(); \
+\
+    activeRomanPatterns = activeRomanPatterns.filter(pattern => \{\
+      return pattern[romanIndex - 1] === typedChar;\
+    \});\
+\
+    updateRomanProgress(); \
+\
+    if (monsterCurrentHP <= 0) \{\
+      endGame(true); \
+    \} else if (romanIndex === activeRomanPatterns[0].length) \{\
+      setTimeout(setNextWord, 100);\
+    \}\
+    \
+  \} else \{\
+    // --- \uc0\u12511 \u12473  ---\
+    missCount++;\
+    monsterCurrentHP += config.healPerMiss; \
+    updateHPBar();\
+  \}\
+  \
+  inputField.value = '';\
+\}\
+\
+// HP\uc0\u12466 \u12540 \u12472 \u26356 \u26032 \
+function updateHPBar() \{\
+  monsterCurrentHP = Math.max(0, Math.min(currentStageConfig.monsterMaxHP, monsterCurrentHP));\
+  \
+  const hpPercentage = (monsterCurrentHP / currentStageConfig.monsterMaxHP) * 100;\
+  hpBar.style.width = `$\{hpPercentage\}%`;\
+\}\
+\
+// \uc0\u12466 \u12540 \u12512 \u32066 \u20102 \u20966 \u29702 \
+function endGame(isClear) \{\
+  if (!isGameActive) return;\
+  \
+  isGameActive = false;\
+  clearInterval(timerId);\
+  stopBGM(); // \uc0\u9733  BGM\u20572 \u27490 \
+  gameScreen.style.display = 'none';\
+\
+  if (isClear) \{\
+    if (currentStageIndex >= config.stages.length - 1) \{\
+      allClearScreen.style.display = 'flex';\
+    \} else \{\
+      stageClearScreen.style.display = 'flex';\
+    \}\
+  \} else \{\
+    finalStageEl.textContent = currentStageConfig.stageName;\
+    finalScoreEl.textContent = monsterCurrentHP; \
+    finalMissEl.textContent = missCount;\
+    gameOverScreen.style.display = 'flex';\
+  \}\
+\}\
+\
+// \uc0\u9733 \u9733 \u9733  BGM\u20877 \u29983 \u38306 \u25968  (\u26032 \u35373 ) \u9733 \u9733 \u9733 \
+function playBGM() \{\
+  if (!config.commonBGMURL) return; // BGM\uc0\u12364 \u35373 \u23450 \u12373 \u12428 \u12390 \u12356 \u12394 \u12369 \u12428 \u12400 \u20309 \u12418 \u12375 \u12394 \u12356 \
+  bgmAudio.src = config.commonBGMURL;\
+  bgmAudio.currentTime = 0;\
+  bgmAudio.play().catch(e => console.warn("BGM play failed"));\
+\}\
+\
+// \uc0\u9733 \u9733 \u9733  BGM\u20572 \u27490 \u38306 \u25968  (\u26032 \u35373 ) \u9733 \u9733 \u9733 \
+function stopBGM() \{\
+  bgmAudio.pause();\
+  bgmAudio.currentTime = 0;\
+\}\
+\
+// --- \uc0\u12452 \u12505 \u12531 \u12488 \u12522 \u12473 \u12490 \u12540 \u12398 \u35373 \u23450  ---\
+stageSelectButtons.forEach(button => \{\
+  button.addEventListener('click', (e) => \{\
+    const stageIndex = parseInt(e.target.dataset.stage, 10);\
+    loadStage(stageIndex);\
+  \});\
+\});\
+\
+stageStartButton.addEventListener('click', startStage);\
+\
+retryButton.addEventListener('click', initGame);\
+retryClearButton.addEventListener('click', initGame);\
+returnToStartButton.addEventListener('click', initGame);\
+nextStageButton.addEventListener('click', () => \{\
+  loadStage(currentStageIndex + 1);\
+\});\
+\
+inputField.addEventListener('input', handleInput);\
+gameScreen.addEventListener('click', () => inputField.focus());\
+\
+// \uc0\u21021 \u26399 \u21270 \u23455 \u34892 \
+initGame();\
+\
+</script>\
+</body>\
+</html>}
